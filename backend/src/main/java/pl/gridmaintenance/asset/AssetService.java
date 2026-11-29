@@ -28,11 +28,8 @@ public class AssetService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Asset> search(UUID siteId, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(page, size, DEFAULT_SORT);
-        return siteId == null
-                ? assets.findAll(pageRequest)
-                : assets.findBySiteId(siteId, pageRequest);
+    public Page<Asset> search(AssetFilter filter, int page, int size) {
+        return assets.findAll(filter.toSpecification(), PageRequest.of(page, size, DEFAULT_SORT));
     }
 
     @Transactional(readOnly = true)

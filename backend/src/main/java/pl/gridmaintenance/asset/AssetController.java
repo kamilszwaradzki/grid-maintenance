@@ -36,9 +36,12 @@ class AssetController {
     @GetMapping
     PageResponse<AssetResponse> search(
             @RequestParam(required = false) UUID siteId,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) AssetStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return PageResponse.of(service.search(siteId, page, size), AssetResponse::from);
+        var filter = new AssetFilter(siteId, q, status);
+        return PageResponse.of(service.search(filter, page, size), AssetResponse::from);
     }
 
     @GetMapping("/{id}")

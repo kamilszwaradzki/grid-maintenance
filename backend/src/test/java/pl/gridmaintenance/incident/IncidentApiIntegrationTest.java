@@ -7,7 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import pl.gridmaintenance.IntegrationTest;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -40,7 +40,7 @@ class IncidentApiIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.asset.serialNumber").value("SN-001"))
                 .andExpect(jsonPath("$.site.code").value("GPZ-KRK-01"))
-                .andExpect(jsonPath("$.allowedTransitions", containsInAnyOrder("IN_PROGRESS", "CLOSED")))
+                .andExpect(jsonPath("$.allowedTransitions", contains("IN_PROGRESS", "CLOSED")))
                 .andExpect(jsonPath("$.resolvedAt").value(nullValue()));
     }
 

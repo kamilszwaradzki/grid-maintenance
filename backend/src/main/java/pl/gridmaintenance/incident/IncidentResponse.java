@@ -4,7 +4,7 @@ import pl.gridmaintenance.asset.Asset;
 import pl.gridmaintenance.site.Site;
 
 import java.time.Instant;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
 public record IncidentResponse(
@@ -15,7 +15,7 @@ public record IncidentResponse(
         String description,
         IncidentSeverity severity,
         IncidentStatus status,
-        Set<IncidentStatus> allowedTransitions,
+        List<IncidentStatus> allowedTransitions,
         Instant occurredAt,
         Instant resolvedAt,
         Instant createdAt,
@@ -45,7 +45,7 @@ public record IncidentResponse(
                 incident.getDescription(),
                 incident.getSeverity(),
                 incident.getStatus(),
-                incident.getStatus().allowedNext(),
+                incident.getStatus().allowedNext().stream().sorted().toList(),
                 incident.getOccurredAt(),
                 incident.getResolvedAt(),
                 incident.getCreatedAt(),

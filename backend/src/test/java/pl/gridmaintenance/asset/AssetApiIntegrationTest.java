@@ -45,6 +45,34 @@ class AssetApiIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void searchesBySerialNumberOrNameAndStatus() throws Exception {
+        String siteId = createSite(mvc, "GPZ-KRK-01").get("id").asText();
+        createAsset(mvc, siteId, "TR-001");
+        createAsset(mvc, siteId, "SN-100_A");
+
+        mvc.perform(get("/api/assets").param("q", "tr-0"))
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].serialNumber").value("TR-001"));
+        mvc.perform(get("/api/assets").param("q", "transformator"))
+                .andExpect(jsonPath("$.totalElements").value(2));
+        mvc.perform(get("/api/assets").param("status", "DECOMMISSIONED"))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void treatsLikeWildcardsLiterally() throws Exception {
+        String siteId = createSite(mvc, "GPZ-KRK-01").get("id").asText();
+        createAsset(mvc, siteId, "TR-001");
+        createAsset(mvc, siteId, "SN-100_A");
+
+        mvc.perform(get("/api/assets").param("q", "%"))
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/assets").param("q", "_"))
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].serialNumber").value("SN-100_A"));
+    }
+
+    @Test
     void rejectsUnknownSiteWith422() throws Exception {
         mvc.perform(post("/api/assets").contentType(MediaType.APPLICATION_JSON)
                         .content(assetJson("8f14e45f-ceea-467f-a0e8-3f1d7b2b9c10", "SN-001")))
