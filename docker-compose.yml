@@ -24,6 +24,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/grid_maintenance
       DB_USER: grid
       DB_PASSWORD: grid
+      JWT_SECRET: compose-dev-secret-never-use-in-production
+      DEMO_DATA: "true"
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     depends_on:

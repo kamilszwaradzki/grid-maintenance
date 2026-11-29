@@ -10,9 +10,12 @@ import pl.gridmaintenance.asset.AssetRepository;
 import pl.gridmaintenance.common.error.ConflictException;
 import pl.gridmaintenance.common.error.InvalidReferenceException;
 import pl.gridmaintenance.common.error.NotFoundException;
+import pl.gridmaintenance.user.User;
+import pl.gridmaintenance.user.UserRepository;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -22,12 +25,17 @@ public class IncidentService {
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "occurredAt").and(Sort.by("id"));
 
     private final IncidentRepository incidents;
+    private final IncidentHistoryRepository history;
     private final AssetRepository assets;
+    private final UserRepository users;
     private final Clock clock;
 
-    IncidentService(IncidentRepository incidents, AssetRepository assets, Clock clock) {
+    IncidentService(IncidentRepository incidents, IncidentHistoryRepository history, AssetRepository assets,
+                    UserRepository users, Clock clock) {
         this.incidents = incidents;
+        this.history = history;
         this.assets = assets;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -41,28 +49,49 @@ public class IncidentService {
         return incidents.findById(id).orElseThrow(() -> new NotFoundException("Incident", id));
     }
 
-    public Incident create(IncidentRequest request) {
-        Asset asset = assets.findById(request.assetId())
-                .orElseThrow(() -> new InvalidReferenceException("assetId", "Asset", request.assetId()));
-        return incidents.save(new Incident(
-                asset, request.title().strip(), blankToNull(request.description()),
-                request.severity(), request.occurredAt()));
+    @Transactional(readOnly = true)
+    public List<IncidentHistoryEntry> history(UUID id) {
+        get(id);
+        return history.findByIncidentIdOrderByOccurredAtAsc(id);
     }
 
-    public Incident update(UUID id, IncidentRequest request) {
+    public Incident create(IncidentRequest request, User reporter) {
+        Asset asset = assets.findById(request.assetId())
+                .orElseThrow(() -> new InvalidReferenceException("assetId", "Asset", request.assetId()));
+        return persist(new Incident(
+                asset, reporter, request.title().strip(), blankToNull(request.description()),
+                request.severity(), request.occurredAt(), now()));
+    }
+
+    public Incident update(UUID id, IncidentRequest request, User actor) {
         Incident incident = getWithVersion(id, request.version());
         if (!incident.getAsset().getId().equals(request.assetId())) {
             throw new ConflictException("An incident cannot be moved to another asset. Report a new incident instead.");
         }
-        incident.updateDetails(request.title().strip(), blankToNull(request.description()),
-                request.severity(), request.occurredAt());
-        return incidents.saveAndFlush(incident);
+        incident.updateDetails(actor, request.title().strip(), blankToNull(request.description()),
+                request.severity(), request.occurredAt(), now());
+        return persist(incident);
     }
 
-    public Incident changeStatus(UUID id, IncidentStatusChange change) {
-        Incident incident = getWithVersion(id, change.version());
-        incident.changeStatus(change.status(), Instant.now(clock));
-        return incidents.saveAndFlush(incident);
+    public Incident assign(UUID id, AssignIncidentRequest request, User actor) {
+        Incident incident = getWithVersion(id, request.version());
+        User assignee = users.findById(request.assigneeId())
+                .orElseThrow(() -> new InvalidReferenceException("assigneeId", "User", request.assigneeId()));
+        incident.assign(assignee, actor, now());
+        return persist(incident);
+    }
+
+    public Incident perform(UUID id, IncidentActionRequest request, User actor) {
+        Incident incident = getWithVersion(id, request.version());
+        incident.perform(request.action(), actor, blankToNull(request.comment()), now());
+        return persist(incident);
+    }
+
+    // flush so the response carries the incremented version
+    private Incident persist(Incident incident) {
+        Incident saved = incidents.saveAndFlush(incident);
+        history.saveAll(saved.takePendingHistory());
+        return saved;
     }
 
     private Incident getWithVersion(UUID id, long expectedVersion) {
@@ -71,6 +100,10 @@ public class IncidentService {
             throw ConflictException.staleVersion();
         }
         return incident;
+    }
+
+    private Instant now() {
+        return Instant.now(clock);
     }
 
     private static String blankToNull(String value) {

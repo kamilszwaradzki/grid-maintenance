@@ -2,11 +2,14 @@ package pl.gridmaintenance.incident;
 
 import pl.gridmaintenance.asset.Asset;
 import pl.gridmaintenance.site.Site;
+import pl.gridmaintenance.user.User;
+import pl.gridmaintenance.user.UserRef;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+/** {@code availableActions}, {@code canEdit} and {@code canAssign} are computed for the user who asks. */
 public record IncidentResponse(
         UUID id,
         AssetRef asset,
@@ -15,7 +18,11 @@ public record IncidentResponse(
         String description,
         IncidentSeverity severity,
         IncidentStatus status,
-        List<IncidentStatus> allowedTransitions,
+        UserRef reportedBy,
+        UserRef assignee,
+        List<ActionOption> availableActions,
+        boolean canEdit,
+        boolean canAssign,
         Instant occurredAt,
         Instant resolvedAt,
         Instant createdAt,
@@ -36,7 +43,14 @@ public record IncidentResponse(
         }
     }
 
-    static IncidentResponse from(Incident incident) {
+    public record ActionOption(IncidentAction action, IncidentStatus targetStatus, boolean commentRequired) {
+
+        static ActionOption from(IncidentAction action) {
+            return new ActionOption(action, action.to(), action.commentRequired());
+        }
+    }
+
+    static IncidentResponse from(Incident incident, User viewer) {
         return new IncidentResponse(
                 incident.getId(),
                 AssetRef.from(incident.getAsset()),
@@ -45,7 +59,11 @@ public record IncidentResponse(
                 incident.getDescription(),
                 incident.getSeverity(),
                 incident.getStatus(),
-                incident.getStatus().allowedNext().stream().sorted().toList(),
+                UserRef.from(incident.getReportedBy()),
+                UserRef.from(incident.getAssignee()),
+                incident.availableActions(viewer).stream().map(ActionOption::from).toList(),
+                incident.canEdit(viewer),
+                incident.canAssign(viewer),
                 incident.getOccurredAt(),
                 incident.getResolvedAt(),
                 incident.getCreatedAt(),

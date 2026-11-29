@@ -14,12 +14,19 @@ class SystemInfoIntegrationTest extends IntegrationTest {
         mvc.perform(get("/api/system/info"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("grid-maintenance"))
-                .andExpect(jsonPath("$.schemaVersion").value("3"));
+                .andExpect(jsonPath("$.schemaVersion").value("4"));
     }
 
     @Test
-    void healthEndpointIsUp() throws Exception {
-        mvc.perform(get("/actuator/health"))
+    void systemInfoIsPublic() throws Exception {
+        anonymousMvc.perform(get("/api/system/info"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.demo").value(false));
+    }
+
+    @Test
+    void healthEndpointIsPublicAndUp() throws Exception {
+        anonymousMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
     }

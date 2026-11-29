@@ -6,7 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public record IncidentFilter(UUID siteId, UUID assetId, IncidentStatus status, IncidentSeverity severity) {
+public record IncidentFilter(UUID siteId, UUID assetId, UUID assigneeId, IncidentStatus status,
+                             IncidentSeverity severity) {
 
     Specification<Incident> toSpecification() {
         List<Specification<Incident>> specs = new ArrayList<>();
@@ -15,6 +16,9 @@ public record IncidentFilter(UUID siteId, UUID assetId, IncidentStatus status, I
         }
         if (assetId != null) {
             specs.add((root, query, cb) -> cb.equal(root.get("asset").get("id"), assetId));
+        }
+        if (assigneeId != null) {
+            specs.add((root, query, cb) -> cb.equal(root.get("assignee").get("id"), assigneeId));
         }
         if (status != null) {
             specs.add((root, query, cb) -> cb.equal(root.get("status"), status));

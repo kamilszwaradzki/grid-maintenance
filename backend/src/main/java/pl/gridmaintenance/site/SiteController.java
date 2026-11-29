@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.groups.Default;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,6 +48,7 @@ class SiteController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     ResponseEntity<SiteResponse> create(@Valid @RequestBody SiteRequest request) {
         Site site = service.create(request);
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -55,6 +57,7 @@ class SiteController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     SiteResponse update(
             @PathVariable UUID id,
             @Validated({Default.class, OnUpdate.class}) @RequestBody SiteRequest request) {
@@ -62,6 +65,7 @@ class SiteController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();

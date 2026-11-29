@@ -13,10 +13,10 @@ import java.util.UUID;
 public interface IncidentRepository extends JpaRepository<Incident, UUID>, JpaSpecificationExecutor<Incident> {
 
     @Override
-    @EntityGraph(attributePaths = {"asset", "asset.site"})
+    @EntityGraph(attributePaths = {"asset", "asset.site", "reportedBy", "assignee"})
     Page<Incident> findAll(Specification<Incident> spec, Pageable pageable);
 
     @Override
-    @EntityGraph(attributePaths = {"asset", "asset.site"})
+    @EntityGraph(attributePaths = {"asset", "asset.site", "reportedBy", "assignee"})
     Optional<Incident> findById(UUID id);
 }

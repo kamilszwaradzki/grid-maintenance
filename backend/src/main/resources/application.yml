@@ -15,6 +15,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # behind Caddy/nginx: build Location headers and redirects from X-Forwarded-* (https, real host)
+  forward-headers-strategy: framework
 
 management:
   endpoints:
@@ -36,3 +38,13 @@ springdoc:
 
 app:
   version: '@project.version@'
+  auth:
+    # no default on purpose: the app refuses to start without a real secret
+    jwt-secret: ${JWT_SECRET}
+    token-ttl: ${JWT_TTL:PT8H}
+    secure-cookie: ${AUTH_SECURE_COOKIE:true}
+  bootstrap:
+    admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  demo:
+    enabled: ${DEMO_DATA:false}

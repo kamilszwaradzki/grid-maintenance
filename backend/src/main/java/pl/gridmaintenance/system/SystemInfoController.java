@@ -13,19 +13,22 @@ class SystemInfoController {
 
     private final Flyway flyway;
     private final String version;
+    private final boolean demo;
 
-    SystemInfoController(Flyway flyway, @Value("${app.version:dev}") String version) {
+    SystemInfoController(Flyway flyway, @Value("${app.version:dev}") String version,
+                         @Value("${app.demo.enabled:false}") boolean demo) {
         this.flyway = flyway;
         this.version = version;
+        this.demo = demo;
     }
 
     @GetMapping("/info")
     SystemInfo info() {
         MigrationInfo current = flyway.info().current();
         String schemaVersion = current != null ? current.getVersion().getVersion() : null;
-        return new SystemInfo("grid-maintenance", version, schemaVersion);
+        return new SystemInfo("grid-maintenance", version, schemaVersion, demo);
     }
 
-    record SystemInfo(String name, String version, String schemaVersion) {
+    record SystemInfo(String name, String version, String schemaVersion, boolean demo) {
     }
 }
