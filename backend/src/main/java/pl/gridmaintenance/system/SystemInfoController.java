@@ -7,10 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Lightweight endpoint used by the frontend (and smoke tests) to confirm
- * the whole chain works: browser -> API -> database.
- */
 @RestController
 @RequestMapping("/api/system")
 class SystemInfoController {

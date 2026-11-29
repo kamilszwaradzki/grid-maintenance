@@ -1,37 +1,26 @@
 package pl.gridmaintenance.system;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.HttpStatus;
-import pl.gridmaintenance.TestcontainersConfiguration;
+import pl.gridmaintenance.IntegrationTest;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestcontainersConfiguration.class)
-class SystemInfoIntegrationTest {
-
-    @Autowired
-    TestRestTemplate rest;
+class SystemInfoIntegrationTest extends IntegrationTest {
 
     @Test
-    void returnsSystemInfoWithAppliedSchemaVersion() {
-        var response = rest.getForEntity("/api/system/info", SystemInfoController.SystemInfo.class);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().name()).isEqualTo("grid-maintenance");
-        assertThat(response.getBody().schemaVersion()).isEqualTo("1");
+    void returnsSystemInfoWithCurrentSchemaVersion() throws Exception {
+        mvc.perform(get("/api/system/info"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("grid-maintenance"))
+                .andExpect(jsonPath("$.schemaVersion").value("3"));
     }
 
     @Test
-    void healthEndpointIsUp() {
-        var response = rest.getForEntity("/actuator/health", String.class);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).contains("\"status\":\"UP\"");
+    void healthEndpointIsUp() throws Exception {
+        mvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
     }
 }
