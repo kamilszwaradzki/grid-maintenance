@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiGet } from '../../api/client'
+import { api } from '../../api/client'
 
 export interface SystemInfo {
   name: string
@@ -10,6 +10,6 @@ export interface SystemInfo {
 export function useSystemInfo() {
   return useQuery({
     queryKey: ['system', 'info'],
-    queryFn: ({ signal }) => apiGet<SystemInfo>('/api/system/info', { signal }),
+    queryFn: ({ signal }) => api.get<SystemInfo>('/api/system/info', signal),
   })
 }

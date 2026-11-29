@@ -1,34 +1,21 @@
 import { useSystemInfo } from './useSystemInfo'
 
 export function SystemStatus() {
-  const { data, isPending, isError, error } = useSystemInfo()
+  const { data, isPending, isError } = useSystemInfo()
 
   if (isPending) {
-    return <p className="status status--pending">Łączenie z backendem…</p>
+    return <span className="system-status">Łączenie z API…</span>
   }
-
   if (isError) {
     return (
-      <p className="status status--error" role="alert">
-        Backend niedostępny: {error.message}
-      </p>
+      <span className="system-status system-status--error" role="alert">
+        API niedostępne
+      </span>
     )
   }
-
   return (
-    <dl className="status status--ok" data-testid="system-status">
-      <div>
-        <dt>API</dt>
-        <dd>online</dd>
-      </div>
-      <div>
-        <dt>Wersja</dt>
-        <dd>{data.version}</dd>
-      </div>
-      <div>
-        <dt>Schemat bazy</dt>
-        <dd>V{data.schemaVersion}</dd>
-      </div>
-    </dl>
+    <span className="system-status" data-testid="system-status">
+      API <strong className="system-status__ok">online</strong> · v{data.version} · schemat V{data.schemaVersion}
+    </span>
   )
 }

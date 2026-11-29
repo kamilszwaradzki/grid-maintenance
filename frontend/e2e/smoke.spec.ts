@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-test('app loads and reports backend + database as online', async ({ page }) => {
+test('app loads and reports the API and database as online', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('heading', { name: 'Grid Maintenance' })).toBeVisible()
+  await expect(page).toHaveURL(/\/sites$/)
 
   const status = page.getByTestId('system-status')
-  await expect(status).toBeVisible()
   await expect(status).toContainText('online')
-  await expect(status).toContainText('V1')
+  await expect(status).toContainText('V3')
 })

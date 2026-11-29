@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// E2E_BASE_URL lets CI point the tests at the full Docker Compose stack.
-// Locally (without it) Playwright starts the Vite dev server, which proxies /api to :8080.
+// CI sets E2E_BASE_URL to the Docker Compose stack; locally Playwright starts the Vite dev server.
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173'
 
 export default defineConfig({
