@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { errorMessage } from '../../api/errors'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import { ErrorBox, Loading } from '../../components/QueryState'
 import { AssetsTable } from '../assets/AssetsTable'
+import { IncidentsTable } from '../incidents/IncidentsTable'
 import { useDeleteSite, useSite } from './api'
 import { siteTypeLabels } from './labels'
 
@@ -11,6 +13,8 @@ export function SiteDetailsPage() {
   const navigate = useNavigate()
   const { data: site, isPending, isError, error } = useSite(id)
   const deleteSite = useDeleteSite()
+  const [assetPage, setAssetPage] = useState(0)
+  const [incidentPage, setIncidentPage] = useState(0)
 
   if (isPending) return <Loading />
   if (isError) return <ErrorBox error={error} />
@@ -62,7 +66,24 @@ export function SiteDetailsPage() {
           Dodaj urządzenie
         </Link>
       </div>
-      <AssetsTable siteId={id} />
+      <AssetsTable
+        filter={{ siteId: id }}
+        page={assetPage}
+        onPageChange={setAssetPage}
+        showSite={false}
+        emptyText="Ta stacja nie ma jeszcze urządzeń."
+      />
+
+      <div className="page-header">
+        <h3>Zgłoszenia</h3>
+      </div>
+      <IncidentsTable
+        filter={{ siteId: id }}
+        page={incidentPage}
+        onPageChange={setIncidentPage}
+        showSite={false}
+        emptyText="Brak zgłoszeń dla tej stacji."
+      />
     </section>
   )
 }

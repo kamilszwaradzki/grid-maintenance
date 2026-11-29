@@ -7,7 +7,9 @@ export function Layout() {
       <header className="layout__header">
         <h1>Grid Maintenance</h1>
         <nav className="nav">
+          <NavLink to="/incidents">Zgłoszenia</NavLink>
           <NavLink to="/sites">Stacje</NavLink>
+          <NavLink to="/assets">Urządzenia</NavLink>
         </nav>
       </header>
       <main className="layout__main">

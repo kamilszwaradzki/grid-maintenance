@@ -72,7 +72,7 @@ Both can be switched off with `SWAGGER_ENABLED=false`.
 |--------|------|-------------|
 | GET | `/api/sites?q=&page=&size=` | Search sites by code or name (paged, `size` ≤ 100) |
 | GET / POST / PUT / DELETE | `/api/sites[/{id}]` | Site CRUD; PUT carries the `version` you read; DELETE is `409` while the site has assets |
-| GET | `/api/assets?siteId=&page=&size=` | List assets, optionally of one site |
+| GET | `/api/assets?q=&siteId=&status=&page=&size=` | Search assets by serial number or name, optionally of one site or status |
 | GET / POST / PUT / DELETE | `/api/assets[/{id}]` | Asset CRUD; DELETE is `409` once the asset has incident history |
 | GET | `/api/incidents?siteId=&assetId=&status=&severity=&page=&size=` | Incidents, newest first, all filters optional |
 | GET / POST / PUT | `/api/incidents[/{id}]` | Report and edit incidents (no DELETE: wrong reports are closed, not erased) |
@@ -108,6 +108,6 @@ Validation and uniqueness errors list the offending fields in `errors`:
 
 - [x] **Stage 0: skeleton.** Monorepo, PostgreSQL in Docker, Flyway, CI, a smoke test across the whole stack
 - [x] **Stage 1: backend CRUD.** Site, Asset, Incident; validation, RFC 9457 errors, paging, Swagger, integration tests (plus early React screens for sites and assets)
-- [ ] Incident screens, inspections
-- [ ] Authentication and roles (technician / manager / admin)
+- [x] **Stage 2: React frontend.** Lists with URL-driven filters and paging, search as you type, forms with React Hook Form, incident lifecycle screens, TanStack Query for all API calls
+- [ ] Authentication and roles
 - [ ] Inspection scheduling, ticket workflow, audit trail

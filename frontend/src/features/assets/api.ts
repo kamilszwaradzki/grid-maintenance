@@ -30,6 +30,8 @@ export interface AssetInput {
 
 export interface AssetSearch {
   siteId?: string
+  q?: string
+  status?: string
   page?: number
   size?: number
 }
@@ -40,8 +42,9 @@ export const assetKeys = {
   detail: (id: string) => [...assetKeys.all, 'detail', id] as const,
 }
 
-export function useAssets(search: AssetSearch) {
+export function useAssets(search: AssetSearch, options: { enabled?: boolean } = {}) {
   return useQuery({
+    ...options,
     queryKey: assetKeys.list(search),
     queryFn: ({ signal }) => api.get<Page<Asset>>(withQuery('/api/assets', { ...search }), signal),
     placeholderData: keepPreviousData,

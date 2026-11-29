@@ -43,6 +43,7 @@ h2, h3 { margin: 0; }
 .layout__header h1 { margin: 0; font-size: 1.5rem; }
 .layout__footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 
+nav.nav { display: flex; gap: 1.25rem; }
 .nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
 .nav a.active { color: var(--text); border-bottom: 2px solid var(--accent); }
 
@@ -67,10 +68,15 @@ h2, h3 { margin: 0; }
 .button--small { padding: 0.2rem 0.6rem; font-size: 0.8rem; }
 .confirm { display: inline-flex; gap: 0.35rem; }
 
-.search { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-.search input { flex: 1; max-width: 360px; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.search-input { flex: 1 1 240px; max-width: 360px; }
+.nowrap { white-space: nowrap; }
+.locked-field { margin: 0; padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--surface-alt); }
+.description { white-space: pre-wrap; margin: 1rem 0 0; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.status-actions { margin-top: 1.5rem; }
+.status-actions h3 { margin-bottom: 0.75rem; }
 
-input, select {
+input, select, textarea {
   font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); min-width: 0;
 }
@@ -93,10 +99,19 @@ input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--da
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .row-actions { display: flex; gap: 0.35rem; justify-content: flex-end; }
 
-.badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid currentColor; }
+.badge { display: inline-block; white-space: nowrap; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid currentColor; }
 .badge--in_service { color: var(--accent); }
 .badge--out_of_service { color: var(--warn); }
 .badge--decommissioned { color: var(--muted); }
+.badge--severity-low { color: var(--muted); }
+.badge--severity-medium { color: var(--text); }
+.badge--severity-high { color: var(--warn); }
+.badge--severity-critical { color: var(--accent-text); background: var(--danger); border-color: var(--danger); }
+.badge--incident-open { color: var(--danger); }
+.badge--incident-in_progress { color: var(--warn); }
+.badge--incident-resolved { color: var(--accent); }
+.badge--incident-closed { color: var(--muted); }
+h2 .badge { vertical-align: middle; font-size: 0.8rem; }
 
 .details { display: flex; flex-wrap: wrap; gap: 2rem; margin: 0; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .details dt { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }

@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
-
-const unique = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`
+import { unique } from './fixtures'
 
 test('creates a site, adds an asset to it and finds the site by search', async ({ page }) => {
   const code = `E2E-${unique()}`
@@ -23,13 +22,12 @@ test('creates a site, adds an asset to it and finds the site by search', async (
   await page.getByLabel('Nazwa').fill('Transformator T1')
   await page.getByRole('button', { name: 'Dodaj urządzenie' }).click()
 
-  const assets = page.getByRole('table', { name: 'Urządzenia stacji' })
+  const assets = page.getByRole('table', { name: 'Urządzenia' })
   await expect(assets).toContainText(serialNumber)
   await expect(assets).toContainText('W eksploatacji')
 
   await page.getByRole('link', { name: 'Stacje' }).first().click()
   await page.getByLabel('Szukaj stacji').fill(code)
-  await page.getByRole('button', { name: 'Szukaj' }).click()
   await expect(page.getByRole('link', { name: code })).toBeVisible()
 })
 

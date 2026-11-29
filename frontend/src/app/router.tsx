@@ -1,5 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AssetCreatePage, AssetEditPage } from '../features/assets/AssetFormPages'
+import { AssetListPage } from '../features/assets/AssetListPage'
+import { IncidentDetailsPage } from '../features/incidents/IncidentDetailsPage'
+import { IncidentCreatePage, IncidentEditPage } from '../features/incidents/IncidentFormPages'
+import { IncidentListPage } from '../features/incidents/IncidentListPage'
 import { SiteDetailsPage } from '../features/sites/SiteDetailsPage'
 import { SiteCreatePage, SiteEditPage } from '../features/sites/SiteFormPages'
 import { SiteListPage } from '../features/sites/SiteListPage'
@@ -10,11 +14,16 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/sites" replace /> },
+      { index: true, element: <Navigate to="/incidents" replace /> },
+      { path: 'incidents', element: <IncidentListPage /> },
+      { path: 'incidents/new', element: <IncidentCreatePage /> },
+      { path: 'incidents/:id', element: <IncidentDetailsPage /> },
+      { path: 'incidents/:id/edit', element: <IncidentEditPage /> },
       { path: 'sites', element: <SiteListPage /> },
       { path: 'sites/new', element: <SiteCreatePage /> },
       { path: 'sites/:id', element: <SiteDetailsPage /> },
       { path: 'sites/:id/edit', element: <SiteEditPage /> },
+      { path: 'assets', element: <AssetListPage /> },
       { path: 'assets/new', element: <AssetCreatePage /> },
       { path: 'assets/:id/edit', element: <AssetEditPage /> },
       { path: '*', element: <NotFoundPage /> },

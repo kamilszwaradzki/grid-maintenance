@@ -8,7 +8,7 @@ export function AssetCreatePage() {
   const [searchParams] = useSearchParams()
   const siteId = searchParams.get('siteId') ?? ''
   const createAsset = useCreateAsset()
-  const back = () => navigate(siteId ? `/sites/${siteId}` : '/sites')
+  const back = () => navigate(siteId ? `/sites/${siteId}` : '/assets')
 
   return (
     <section>

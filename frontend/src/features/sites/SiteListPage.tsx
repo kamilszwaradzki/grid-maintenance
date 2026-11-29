@@ -1,25 +1,15 @@
-import { type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { Pagination } from '../../components/Pagination'
 import { ErrorBox, Loading } from '../../components/QueryState'
+import { SearchInput } from '../../components/SearchInput'
+import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { useSites } from './api'
 import { siteTypeLabels } from './labels'
 
 export function SiteListPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const q = searchParams.get('q') ?? ''
-  const page = Number(searchParams.get('page') ?? 0)
+  const { filters, page, setFilter, setPage } = useUrlFilters(['q'])
+  const { q } = filters
   const { data, isPending, isError, error, isPlaceholderData } = useSites({ q, page })
-
-  const onSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const value = new FormData(event.currentTarget).get('q')?.toString().trim() ?? ''
-    setSearchParams(value ? { q: value } : {})
-  }
-
-  const goToPage = (next: number) => {
-    setSearchParams({ ...(q && { q }), page: String(next) })
-  }
 
   return (
     <section>
@@ -30,12 +20,14 @@ export function SiteListPage() {
         </Link>
       </div>
 
-      <form className="search" onSubmit={onSearch} role="search">
-        <input name="q" defaultValue={q} placeholder="Szukaj po kodzie lub nazwie" aria-label="Szukaj stacji" />
-        <button type="submit" className="button">
-          Szukaj
-        </button>
-      </form>
+      <div className="filters">
+        <SearchInput
+          value={q}
+          onSearch={(value) => setFilter('q', value)}
+          label="Szukaj stacji"
+          placeholder="Kod lub nazwa"
+        />
+      </div>
 
       {isPending && <Loading />}
       {isError && <ErrorBox error={error} />}
@@ -66,7 +58,7 @@ export function SiteListPage() {
               </tbody>
             </table>
           </div>
-          <Pagination page={data.page} totalPages={data.totalPages} onChange={goToPage} />
+          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
         </>
       )}
     </section>
