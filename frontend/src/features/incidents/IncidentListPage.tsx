@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
+import { useUser } from '../auth/useUser'
 import { useSites } from '../sites/api'
 import { incidentStatusLabels, severityLabels } from './labels'
 import { IncidentsTable } from './IncidentsTable'
 
-const FILTERS = ['siteId', 'status', 'severity'] as const
+const FILTERS = ['siteId', 'status', 'severity', 'assigneeId'] as const
 
 export function IncidentListPage() {
+  const user = useUser()
   const { filters, page, setFilter, setPage } = useUrlFilters(FILTERS)
   const sites = useSites({ page: 0, size: 100 })
   const filtered = Object.values(filters).some(Boolean)
@@ -45,6 +47,14 @@ export function IncidentListPage() {
             </option>
           ))}
         </select>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={filters.assigneeId === user.id}
+            onChange={(e) => setFilter('assigneeId', e.target.checked ? user.id : '')}
+          />
+          Przydzielone do mnie
+        </label>
       </div>
 
       <IncidentsTable

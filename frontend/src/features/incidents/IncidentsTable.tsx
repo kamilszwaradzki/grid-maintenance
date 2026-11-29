@@ -32,6 +32,7 @@ export function IncidentsTable({ filter, page, onPageChange, showSite = true, em
               {showSite && <th>Stacja</th>}
               <th>Ważność</th>
               <th>Status</th>
+              <th>Przydzielone</th>
             </tr>
           </thead>
           <tbody>
@@ -55,6 +56,7 @@ export function IncidentsTable({ filter, page, onPageChange, showSite = true, em
                 <td>
                   <IncidentStatusBadge status={incident.status} />
                 </td>
+                <td>{incident.assignee?.fullName ?? <span className="muted">–</span>}</td>
               </tr>
             ))}
           </tbody>

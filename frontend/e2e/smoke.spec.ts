@@ -8,5 +8,5 @@ test('app loads and reports the API and database as online', async ({ page }) =>
 
   const status = page.getByTestId('system-status')
   await expect(status).toContainText('online')
-  await expect(status).toContainText('V3')
+  await expect(status).toContainText('V4')
 })

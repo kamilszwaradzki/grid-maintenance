@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { SearchInput } from '../../components/SearchInput'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
+import { can } from '../auth/permissions'
+import { useUser } from '../auth/useUser'
 import { useSites } from '../sites/api'
 import { AssetsTable } from './AssetsTable'
 import { assetStatusLabels } from './labels'
@@ -8,6 +10,7 @@ import { assetStatusLabels } from './labels'
 const FILTERS = ['q', 'siteId', 'status'] as const
 
 export function AssetListPage() {
+  const user = useUser()
   const { filters, page, setFilter, setPage } = useUrlFilters(FILTERS)
   const sites = useSites({ page: 0, size: 100 })
   const filtered = Object.values(filters).some(Boolean)
@@ -16,9 +19,11 @@ export function AssetListPage() {
     <section>
       <div className="page-header">
         <h2>Urządzenia</h2>
-        <Link to="/assets/new" className="button button--primary">
-          Dodaj urządzenie
-        </Link>
+        {can.editMasterData(user) && (
+          <Link to="/assets/new" className="button button--primary">
+            Dodaj urządzenie
+          </Link>
+        )}
       </div>
 
       <div className="filters">

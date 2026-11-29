@@ -3,6 +3,8 @@ import { errorMessage } from '../../api/errors'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import { Pagination } from '../../components/Pagination'
 import { ErrorBox, Loading } from '../../components/QueryState'
+import { can } from '../auth/permissions'
+import { useUser } from '../auth/useUser'
 import { useAssets, useDeleteAsset, type AssetSearch } from './api'
 import { assetStatusLabels, assetTypeLabels } from './labels'
 
@@ -15,6 +17,7 @@ interface AssetsTableProps {
 }
 
 export function AssetsTable({ filter, page, onPageChange, showSite = true, emptyText }: AssetsTableProps) {
+  const user = useUser()
   const { data, isPending, isError, error, isPlaceholderData } = useAssets({ ...filter, page })
   const deleteAsset = useDeleteAsset()
 
@@ -62,14 +65,18 @@ export function AssetsTable({ filter, page, onPageChange, showSite = true, empty
                   >
                     Zgłoś awarię
                   </Link>
-                  <Link to={`/assets/${asset.id}/edit`} className="button button--small">
-                    Edytuj
-                  </Link>
-                  <ConfirmButton
-                    label="Usuń"
-                    pending={deleteAsset.isPending && deleteAsset.variables === asset.id}
-                    onConfirm={() => deleteAsset.mutate(asset.id)}
-                  />
+                  {can.editMasterData(user) && (
+                    <Link to={`/assets/${asset.id}/edit`} className="button button--small">
+                      Edytuj
+                    </Link>
+                  )}
+                  {can.deleteMasterData(user) && (
+                    <ConfirmButton
+                      label="Usuń"
+                      pending={deleteAsset.isPending && deleteAsset.variables === asset.id}
+                      onConfirm={() => deleteAsset.mutate(asset.id)}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

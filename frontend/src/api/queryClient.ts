@@ -1,7 +1,17 @@
-import { QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { ApiError } from './client'
 
-export const queryClient = new QueryClient({
+// Any 401 means the session is gone (expired token, disabled account): forget the user,
+// and RequireAuth sends them to the login page.
+function onError(error: Error) {
+  if (error instanceof ApiError && error.status === 401) {
+    queryClient.setQueryData(['auth', 'me'], null)
+  }
+}
+
+export const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError }),
+  mutationCache: new MutationCache({ onError }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

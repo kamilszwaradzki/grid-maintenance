@@ -26,7 +26,7 @@ test('creates a site, adds an asset to it and finds the site by search', async (
   await expect(assets).toContainText(serialNumber)
   await expect(assets).toContainText('W eksploatacji')
 
-  await page.getByRole('link', { name: 'Stacje' }).first().click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Stacje' }).click()
   await page.getByLabel('Szukaj stacji').fill(code)
   await expect(page.getByRole('link', { name: code })).toBeVisible()
 })

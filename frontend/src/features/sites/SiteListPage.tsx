@@ -3,10 +3,13 @@ import { Pagination } from '../../components/Pagination'
 import { ErrorBox, Loading } from '../../components/QueryState'
 import { SearchInput } from '../../components/SearchInput'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
+import { can } from '../auth/permissions'
+import { useUser } from '../auth/useUser'
 import { useSites } from './api'
 import { siteTypeLabels } from './labels'
 
 export function SiteListPage() {
+  const user = useUser()
   const { filters, page, setFilter, setPage } = useUrlFilters(['q'])
   const { q } = filters
   const { data, isPending, isError, error, isPlaceholderData } = useSites({ q, page })
@@ -15,9 +18,11 @@ export function SiteListPage() {
     <section>
       <div className="page-header">
         <h2>Stacje</h2>
-        <Link to="/sites/new" className="button button--primary">
-          Dodaj stację
-        </Link>
+        {can.editMasterData(user) && (
+          <Link to="/sites/new" className="button button--primary">
+            Dodaj stację
+          </Link>
+        )}
       </div>
 
       <div className="filters">
